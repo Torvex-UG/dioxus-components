@@ -14,6 +14,9 @@ pub struct AccordionContext {
     /// Used to track the next runtime-generated id.
     next_id: Signal<usize>,
 
+    /// Used to track which items are already registered
+    pub registered_items: Signal<Vec<usize>>,
+
     /// The runtime generated ids of the open items.
     open_items: Signal<Vec<usize>>,
 
@@ -42,6 +45,7 @@ impl AccordionContext {
     ) -> Self {
         Self {
             next_id: Signal::new(0),
+            registered_items: Signal::new(Vec::new()),
             open_items: Signal::new(Vec::new()),
             allow_multiple_open,
             disabled,
@@ -58,7 +62,27 @@ impl AccordionContext {
         let mut next_id = self.next_id.write();
         let id = *next_id;
         *next_id += 1;
+        self.registered_items.push(id);
         id
+    }
+
+    pub fn all_items_open(&self) -> bool {
+        let open = self.open_items.read();
+        self.registered_items
+            .iter()
+            .all(|item| open.contains(&*item))
+    }
+
+    pub fn all_items_closed(&self) -> bool {
+        self.open_items.is_empty()
+    }
+
+    pub fn set_all_open(&mut self) {
+        self.open_items.set(self.registered_items.peek().clone());
+    }
+
+    pub fn set_all_closed(&mut self) {
+        self.open_items.clear();
     }
 
     pub fn set_open(&mut self, id: usize) {
