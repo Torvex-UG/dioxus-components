@@ -10,7 +10,7 @@ use dioxus::prelude::*;
 
 /// Internal accordion context.
 #[derive(Clone, Copy)]
-struct AccordionContext {
+pub struct AccordionContext {
     /// Used to track the next runtime-generated id.
     next_id: Signal<usize>,
 
